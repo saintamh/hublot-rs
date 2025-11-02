@@ -2,6 +2,7 @@
 
 //--------------------------------------------------------------------------------------------------
 
+use std::error::Error;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
@@ -42,8 +43,14 @@ impl Cache {
         None
     }
 
-    pub fn put(&self, cache_file: &PathBuf, response: &Response) -> () {
-        let _ = fs::write(cache_file, &response.bytes);
+    pub fn put(&self, cache_file: &PathBuf, response: &Response) -> Result<(), Box<dyn Error>> {
+        if let Some(parent) = cache_file.parent() {
+            if !parent.exists() {
+                std::fs::create_dir_all(parent)?;
+            }
+        }
+        fs::write(cache_file, &response.bytes)?;
+        Ok(())
     }
 
     pub fn select_key(req: &Request) -> String {

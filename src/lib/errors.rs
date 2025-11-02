@@ -12,6 +12,14 @@ pub struct HttpError {
     pub message: String,
 }
 
+impl HttpError {
+    pub fn new(message: &str) -> Self {
+        HttpError {
+            message: message.to_owned(),
+        }
+    }
+}
+
 impl Error for HttpError {}
 
 impl fmt::Display for HttpError {

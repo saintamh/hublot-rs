@@ -5,6 +5,7 @@ edition = "2021"
 
 [dependencies]
 hex = "0.4.3"
+regex = "1.12.2"
 reqwest = { version = "0.12.24", features = ["blocking"] }
 sha2 = "0.10.9"
 url = "2.5.7"
