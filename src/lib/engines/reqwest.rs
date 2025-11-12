@@ -34,16 +34,15 @@ impl HttpEngineImpl for ReqwestEngine {
             r = r.body(body.clone())
         }
         match r.send() {
-            Ok(res) => {
-                if let Ok(bytes) = res.bytes() {
+            Ok(res) => match res.bytes() {
+                Ok(bytes) => {
                     let bytes: Vec<u8> = bytes.into();
                     Ok(Response { bytes })
-                } else {
-                    Err(HttpError {
-                        message: "No HTTP error but no response data?".to_string(),
-                    })
                 }
-            }
+                Err(error) => Err(HttpError {
+                    message: format!("Couldn't read response body: {}", error.to_string()),
+                }),
+            },
             Err(error) => Err(HttpError {
                 message: error.to_string(),
             }),
