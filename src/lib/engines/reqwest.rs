@@ -6,9 +6,11 @@ use std::time::Duration;
 
 use reqwest;
 
-use crate::datastructures::{Request, Response};
+use crate::datastructures::headers::Headers;
+use crate::datastructures::request::Request;
+use crate::datastructures::response::Response;
 use crate::engines::HttpEngineImpl;
-use crate::errors::HttpError;
+use crate::errors::HublotError;
 
 //--------------------------------------------------------------------------------------------------
 
@@ -28,25 +30,44 @@ impl ReqwestEngine {
 }
 
 impl HttpEngineImpl for ReqwestEngine {
-    fn send(&self, req: &Request) -> Result<Response, HttpError> {
-        let mut r = self.client.post(&req.url);
-        if let Some(body) = &req.body {
+    fn send(&self, request: Request) -> Result<Response, HublotError> {
+        let mut r = self.client.post(&request.url);
+        if let Some(body) = &request.body {
             r = r.body(body.clone())
         }
         match r.send() {
-            Ok(res) => match res.bytes() {
-                Ok(bytes) => {
-                    let bytes: Vec<u8> = bytes.into();
-                    Ok(Response { bytes })
-                }
-                Err(error) => Err(HttpError {
-                    message: format!("Couldn't read response body: {}", error.to_string()),
-                }),
-            },
-            Err(error) => Err(HttpError {
+            Ok(response) => Ok(Response {
+                request,
+                status_code: response.status().as_u16(),
+                http_version: Some(format!("{:?}", response.version())),
+                headers: get_headers(&response),
+                body: get_body(response)?,
+            }),
+            Err(error) => Err(HublotError {
                 message: error.to_string(),
             }),
         }
+    }
+}
+
+fn get_headers(response: &reqwest::blocking::Response) -> Headers {
+    let mut headers = Headers::new();
+    for (key, value) in response.headers() {
+        if let Ok(value) = value.to_str() {
+            headers.insert(key.as_str(), value);
+        } else {
+            eprintln!("Dropping header {} whose value could not be decoded", key);
+        }
+    }
+    headers
+}
+
+fn get_body(response: reqwest::blocking::Response) -> Result<Vec<u8>, HublotError> {
+    match response.bytes() {
+        Ok(bytes) => Ok(bytes.into()),
+        Err(error) => Err(HublotError {
+            message: format!("Couldn't read response body: {}", error.to_string()),
+        }),
     }
 }
 

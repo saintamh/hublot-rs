@@ -7,9 +7,11 @@ use std::sync::LazyLock;
 
 use regex::bytes;
 
-use crate::datastructures::{Request, Response};
+use crate::datastructures::headers::Headers;
+use crate::datastructures::request::Request;
+use crate::datastructures::response::Response;
 use crate::engines::HttpEngineImpl;
-use crate::errors::HttpError;
+use crate::errors::HublotError;
 
 //--------------------------------------------------------------------------------------------------
 
@@ -24,12 +26,12 @@ impl CurlEngine {
 }
 
 impl HttpEngineImpl for CurlEngine {
-    fn send(&self, req: &Request) -> Result<Response, HttpError> {
+    fn send(&self, request: Request) -> Result<Response, HublotError> {
         let mut cmd = Command::new("curl-impersonate.sh");
         let cmd = cmd
-            .arg(req.url.clone())
+            .arg(request.url.clone())
             .arg("--request")
-            .arg(req.method.clone())
+            .arg(request.method.clone())
             .arg("--connect-timeout")
             .arg("30")
             .arg("--compressed")
@@ -39,14 +41,18 @@ impl HttpEngineImpl for CurlEngine {
         let output = match cmd.output() {
             Ok(output) => output.stdout,
             Err(error) => {
-                return Err(HttpError::new(&format!("Curl error: {}", error)));
+                return Err(HublotError::new(&format!("cURL error: {}", error)));
             }
         };
         let matched = RE_EOH
             .find(&output)
-            .ok_or(HttpError::new("hublot could not parse cUrl output"))?;
+            .ok_or(HublotError::new("hublot could not parse cURL output"))?;
         Ok(Response {
-            bytes: output[matched.end()..].to_vec(),
+            request,
+            status_code: 200,
+            http_version: None,
+            headers: Headers::new(),
+            body: output[matched.end()..].to_vec(),
         })
     }
 }

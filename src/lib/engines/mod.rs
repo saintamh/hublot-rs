@@ -3,8 +3,9 @@
 pub mod curl;
 pub mod reqwest;
 
-use crate::datastructures::{Request, Response};
-use crate::errors::HttpError;
+use crate::datastructures::request::Request;
+use crate::datastructures::response::Response;
+use crate::errors::HublotError;
 
 #[derive(Clone)]
 pub enum HttpEngine {
@@ -13,5 +14,5 @@ pub enum HttpEngine {
 }
 
 pub trait HttpEngineImpl {
-    fn send(&self, req: &Request) -> Result<Response, HttpError>;
+    fn send(&self, request: Request) -> Result<Response, HublotError>;
 }

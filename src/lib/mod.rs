@@ -19,8 +19,10 @@ mod errors;
 
 pub use client::Client;
 pub use config::ClientConfig;
-pub use datastructures::{Request, Response};
+pub use datastructures::headers::Headers;
+pub use datastructures::request::Request;
+pub use datastructures::response::Response;
 pub use engines::HttpEngine;
-pub use errors::HttpError;
+pub use errors::HublotError;
 
 //--------------------------------------------------------------------------------------------------

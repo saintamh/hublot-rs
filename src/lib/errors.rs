@@ -8,21 +8,21 @@ use std::fmt;
 //--------------------------------------------------------------------------------------------------
 
 #[derive(Debug)]
-pub struct HttpError {
+pub struct HublotError {
     pub message: String,
 }
 
-impl HttpError {
+impl HublotError {
     pub fn new(message: &str) -> Self {
-        HttpError {
+        HublotError {
             message: message.to_owned(),
         }
     }
 }
 
-impl Error for HttpError {}
+impl Error for HublotError {}
 
-impl fmt::Display for HttpError {
+impl fmt::Display for HublotError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         write!(f, "{}", self.message)
     }
